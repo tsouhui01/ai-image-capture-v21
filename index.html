@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>AI 智慧畫面辨識逐題截圖系統 V2.1－雲端共享／在地儲存版</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #f3f6fb;
+      color: #1f2937;
+      font-family: Arial, "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    }
+
+    .container {
+      width: min(1180px, 100%);
+      margin: 0 auto;
+    }
+
+    .header {
+      padding: 28px;
+      color: #fff;
+      background: linear-gradient(135deg, #0f5cc0, #6941c6);
+      border-radius: 20px;
+      box-shadow: 0 12px 32px rgba(15, 92, 192, 0.22);
+    }
+
+    .version-badge {
+      display: inline-block;
+      margin-bottom: 14px;
+      padding: 7px 12px;
+      color: #172554;
+      background: #dbeafe;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 14px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: 30px;
+      line-height: 1.35;
+    }
+
+    .header p {
+      margin: 0;
+      line-height: 1.8;
+    }
+
+    .card {
+      margin-top: 20px;
+      padding: 22px;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 17px;
+      box-shadow: 0 6px 22px rgba(15, 23, 42, 0.06);
+    }
+
+    .card h2 {
+      margin: 0 0 18px;
+      color: #111827;
+      font-size: 21px;
+    }
+
+    .workflow {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+    }
+
+    .workflow-item {
+      padding: 15px 12px;
+      text-align: center;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      line-height: 1.5;
+      font-weight: 800;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 16px;
+    }
+
+    .field {
+      padding: 14px;
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 8px;
+      color: #1f2937;
+      font-weight: 900;
+    }
+
+    .field small {
+      display: block;
+      margin-top: 7px;
+      color: #64748b;
+      line-height: 1.55;
+    }
+
+    input[type="file"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 10px 11px;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+    }
+
+    button {
+      padding: 12px 20px;
+      color: #fff;
+      background: #1565c0;
+      border: none;
+      border-radius: 9px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    button:hover { filter: brightness(0.96); }
+
+    button:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .folder-button { background: #6d28d9; }
+    .success-button { background: #15803d; }
+    .danger-button { background: #dc2626; }
+
+    .secondary-button {
+      color: #1f2937;
+      background: #e2e8f0;
+    }
+
+    .range-value {
+      color: #1565c0;
+      font-weight: 900;
+    }
+
+    .folder-status {
+      margin-top: 14px;
+      padding: 15px;
+      color: #854d0e;
+      background: #fefce8;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      line-height: 1.7;
+    }
+
+    .folder-status.ready {
+      color: #166534;
+      background: #ecfdf5;
+      border-color: #86efac;
+    }
+
+    .warning {
+      margin-top: 14px;
+      padding: 14px;
+      color: #9a3412;
+      background: #fff7ed;
+      border: 1px solid #fdba74;
+      border-radius: 10px;
+      line-height: 1.7;
+    }
+
+    .info-box {
+      margin-top: 14px;
+      padding: 14px;
+      color: #1e3a8a;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      line-height: 1.7;
+    }
+
+    video {
+      display: block;
+      width: 100%;
+      max-height: 620px;
+      background: #000;
+      border-radius: 14px;
+    }
+
+    canvas { display: none; }
+
+    .status-box {
+      min-height: 130px;
+      padding: 16px;
+      background: #eff6ff;
+      border-left: 5px solid #1565c0;
+      border-radius: 10px;
+      line-height: 1.75;
+      white-space: pre-line;
+    }
+
+    .progress-wrap {
+      height: 18px;
+      margin-top: 14px;
+      overflow: hidden;
+      background: #e2e8f0;
+      border-radius: 999px;
+    }
+
+    .progress-bar {
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, #1565c0, #7c3aed);
+      transition: width 0.2s ease;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 15px;
+    }
+
+    .summary-item {
+      padding: 14px;
+      text-align: center;
+      background: #f8fafc;
+      border: 1px solid #edf2f7;
+      border-radius: 10px;
+    }
+
+    .summary-number {
+      display: block;
+      margin-bottom: 5px;
+      color: #1565c0;
+      font-size: 25px;
+      font-weight: 900;
+    }
+
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .preview-card {
+      overflow: hidden;
+      background: #fff;
+      border: 1px solid #dbe3ed;
+      border-radius: 13px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .preview-card img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: contain;
+      background: #111827;
+    }
+
+    .preview-content { padding: 12px; }
+
+    .preview-title {
+      margin-bottom: 7px;
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .preview-meta {
+      color: #64748b;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .empty-preview {
+      padding: 28px;
+      color: #64748b;
+      text-align: center;
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 680px) {
+      body { padding: 12px; }
+      .header, .card { padding: 17px; }
+      h1 { font-size: 23px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <section class="header">
+      <div class="version-badge">V2.1 雲端共享／在地儲存版</div>
+      <h1>🎬 AI 智慧畫面辨識逐題截圖系統</h1>
+      <p>
+        本系統可放在 GitHub Pages 雲端開啟，但影片只在使用者自己的電腦瀏覽器中運算。
+        不經過 Google Drive、不需上傳影片、不經過伺服器。
+        系統會先等待畫面穩定，再與上一題比較，確認為新題目後才儲存到本機 Image Capture 資料夾。
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>智慧辨識流程</h2>
+      <div class="workflow">
+        <div class="workflow-item">① 雲端開啟網頁</div>
+        <div class="workflow-item">② 本機讀取影片</div>
+        <div class="workflow-item">③ 判斷畫面穩定</div>
+        <div class="workflow-item">④ 排除動畫轉場</div>
+        <div class="workflow-item">⑤ 與上一題比較</div>
+        <div class="workflow-item">⑥ 儲存本機截圖</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>一、選擇儲存資料夾</h2>
+
+      <div class="button-row">
+        <button type="button" class="folder-button" onclick="chooseOutputFolder()">
+          選擇儲存資料夾
+        </button>
+      </div>
+
+      <div id="folderStatus" class="folder-status">
+        尚未選擇資料夾。請按「選擇儲存資料夾」，建議選擇 Windows 桌面。
+        系統會自動建立 Image Capture 資料夾。
+      </div>
+
+      <div class="warning">
+        <strong>重要：</strong><br>
+        程式會在你選擇的資料夾中自動建立 <strong>Image Capture</strong>。<br>
+        每次按下「開始智慧辨識」時，會先清除 Image Capture 內所有舊檔案，再寫入本次新的逐題截圖。
+      </div>
+
+      <div class="info-box">
+        此功能需要最新版 Google Chrome 或 Microsoft Edge。<br>
+        若瀏覽器不支援本機資料夾存取，建議改用 V2.2 Windows 本機版。
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>二、選擇影片與辨識設定</h2>
+
+      <div class="settings-grid">
+        <div class="field">
+          <label for="videoFile">選擇影片</label>
+          <input type="file" id="videoFile" accept="video/mp4,video/webm,video/*">
+          <small>影片只在瀏覽器本機分析，不會上傳到任何雲端。</small>
+        </div>
+
+        <div class="field">
+          <label for="sampleInterval">每隔幾秒取樣</label>
+          <input type="number" id="sampleInterval" value="0.8" min="0.3" max="10" step="0.1">
+          <small>推薦 0.8 秒。數字越小，越不容易漏掉快速換題。</small>
+        </div>
+
+        <div class="field">
+          <label for="stableThreshold">穩定畫面門檻</label>
+          <input type="number" id="stableThreshold" value="4.5" min="0.5" max="30" step="0.5">
+          <small>前後取樣畫面的平均差異低於此值，才視為畫面穩定。</small>
+        </div>
+
+        <div class="field">
+          <label for="newSceneThreshold">新題目差異門檻</label>
+          <input type="number" id="newSceneThreshold" value="11" min="1" max="50" step="0.5">
+          <small>穩定畫面與上一題差異高於此值，才判定為新題目。</small>
+        </div>
+
+        <div class="field">
+          <label for="minGap">最短換題間隔</label>
+          <input type="number" id="minGap" value="2.5" min="0" max="60" step="0.5">
+          <small>儲存一題後，至少經過幾秒才能儲存下一題。</small>
+        </div>
+
+        <div class="field">
+          <label for="requiredStableCount">連續穩定次數</label>
+          <select id="requiredStableCount">
+            <option value="1">1 次：處理較快</option>
+            <option value="2" selected>2 次：推薦</option>
+            <option value="3">3 次：畫面更穩定</option>
+          </select>
+          <small>畫面必須連續穩定幾次，才進入新題目比較。</small>
+        </div>
+
+        <div class="field">
+          <label for="jpegQuality">
+            圖片品質：
+            <span id="jpegQualityValue" class="range-value">90%</span>
+          </label>
+          <input type="range" id="jpegQuality" value="0.90" min="0.55" max="0.98" step="0.01">
+          <small>若後續要 OCR，建議 90%～95%。</small>
+        </div>
+
+        <div class="field">
+          <label for="maxWidth">截圖最大寬度</label>
+          <select id="maxWidth">
+            <option value="960">960 px：檔案較小</option>
+            <option value="1280" selected>1280 px：推薦</option>
+            <option value="1600">1600 px：適合 OCR</option>
+            <option value="1920">1920 px：高畫質</option>
+          </select>
+          <small>影片原始寬度小於設定值時，不會強制放大。</small>
+        </div>
+      </div>
+
+      <div class="button-row">
+        <button id="startButton" type="button" class="success-button" onclick="startAnalysis()">
+          開始智慧辨識
+        </button>
+
+        <button id="stopButton" type="button" class="danger-button" onclick="requestStop()" disabled>
+          停止分析
+        </button>
+
+        <button type="button" class="secondary-button" onclick="applyRecommendedSettings()">
+          套用推薦設定
+        </button>
+      </div>
+
+      <div class="info-box">
+        若截圖太多：將「新題目差異門檻」提高到 14～18。<br>
+        若漏題：降低到 7～9，並將取樣時間改成 0.5 秒。
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>三、影片預覽</h2>
+      <video id="video" controls preload="metadata"></video>
+      <canvas id="fullCanvas"></canvas>
+      <canvas id="compareCanvas"></canvas>
+    </section>
+
+    <section class="card">
+      <h2>四、智慧辨識進度</h2>
+
+      <div id="statusBox" class="status-box">請先選擇儲存資料夾與影片。</div>
+
+      <div class="progress-wrap">
+        <div id="progressBar" class="progress-bar"></div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-item">
+          <span id="currentTimeValue" class="summary-number">0:00</span>
+          目前影片時間
+        </div>
+
+        <div class="summary-item">
+          <span id="candidateValue" class="summary-number">0</span>
+          穩定候選畫面
+        </div>
+
+        <div class="summary-item">
+          <span id="savedValue" class="summary-number">0</span>
+          已儲存題目
+        </div>
+
+        <div class="summary-item">
+          <span id="skippedValue" class="summary-number">0</span>
+          排除相似畫面
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>五、逐題截圖預覽</h2>
+
+      <div id="emptyPreview" class="empty-preview">尚未產生截圖。</div>
+      <div id="previewGrid" class="preview-grid"></div>
+    </section>
+  </div>
+
+  <script>
+    "use strict";
+
+    const video = document.getElementById("video");
+    const videoFile = document.getElementById("videoFile");
+
+    const fullCanvas = document.getElementById("fullCanvas");
+    const fullContext = fullCanvas.getContext("2d", { willReadFrequently: true });
+
+    const compareCanvas = document.getElementById("compareCanvas");
+    const compareContext = compareCanvas.getContext("2d", { willReadFrequently: true });
+
+    let selectedParentFolderHandle = null;
+    let imageCaptureFolderHandle = null;
+
+    let objectUrl = "";
+    let stopRequested = false;
+    let isRunning = false;
+
+    let savedCount = 0;
+    let candidateCount = 0;
+    let skippedCount = 0;
+
+    let previousSample = null;
+    let lastSavedSample = null;
+    let lastSavedTime = -999999;
+    let consecutiveStableCount = 0;
+
+    const analysisRecords = [];
+    const previewObjectUrls = [];
+
+    document.getElementById("jpegQuality").addEventListener("input", function() {
+      document.getElementById("jpegQualityValue").textContent =
+        Math.round(Number(this.value) * 100) + "%";
+    });
+
+    videoFile.addEventListener("change", loadSelectedVideo);
+
+    async function chooseOutputFolder() {
+      if (!window.showDirectoryPicker) {
+        alert(
+          "目前瀏覽器不支援直接寫入本機資料夾。\n\n" +
+          "請使用最新版 Google Chrome 或 Microsoft Edge。\n" +
+          "或改用 V2.2 Windows 本機版。"
+        );
+        return;
+      }
+
+      try {
+        selectedParentFolderHandle = await window.showDirectoryPicker({
+          mode: "readwrite"
+        });
+
+        const hasPermission = await verifyPermission(selectedParentFolderHandle, true);
+
+        if (!hasPermission) {
+          throw new Error("未取得資料夾讀寫權限");
+        }
+
+        imageCaptureFolderHandle =
+          await selectedParentFolderHandle.getDirectoryHandle("Image Capture", { create: true });
+
+        const folderStatus = document.getElementById("folderStatus");
+        folderStatus.classList.add("ready");
+        folderStatus.innerHTML =
+          "✅ 已取得本機資料夾權限。<br>" +
+          "程式將使用：<strong>" +
+          escapeHtml(selectedParentFolderHandle.name) +
+          "\\Image Capture\\</strong><br>" +
+          "若剛才選擇的是桌面，輸出位置就是：桌面\\Image Capture\\";
+
+        setStatus(
+          "本機 Image Capture 資料夾已準備完成。\n" +
+          "請選擇影片後按「開始智慧辨識」。"
+        );
+
+      } catch (error) {
+        if (error.name === "AbortError") {
+          setStatus("使用者取消選擇資料夾。");
+          return;
+        }
+
+        setStatus("選擇資料夾失敗：\n" + getErrorMessage(error));
+      }
+    }
+
+    async function verifyPermission(fileHandle, readWrite) {
+      const options = {};
+
+      if (readWrite) {
+        options.mode = "readwrite";
+      }
+
+      if (await fileHandle.queryPermission(options) === "granted") {
+        return true;
+      }
+
+      return await fileHandle.requestPermission(options) === "granted";
+    }
+
+    function loadSelectedVideo() {
+      const file = videoFile.files[0];
+
+      if (!file) {
+        return;
+      }
+
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
+
+      objectUrl = URL.createObjectURL(file);
+      video.src = objectUrl;
+      video.load();
+
+      setStatus("影片已選擇：" + file.name + "\n正在讀取影片資訊……");
+    }
+
+    video.addEventListener("loadedmetadata", function() {
+      setStatus(
+        "影片載入完成\n" +
+        "影片長度：" + formatTime(video.duration) + "\n" +
+        "影片解析度：" + video.videoWidth + " × " + video.videoHeight
+      );
+    });
+
+    function applyRecommendedSettings() {
+      document.getElementById("sampleInterval").value = 0.8;
+      document.getElementById("stableThreshold").value = 4.5;
+      document.getElementById("newSceneThreshold").value = 11;
+      document.getElementById("minGap").value = 2.5;
+      document.getElementById("requiredStableCount").value = 2;
+      document.getElementById("jpegQuality").value = 0.90;
+      document.getElementById("maxWidth").value = 1280;
+      document.getElementById("jpegQualityValue").textContent = "90%";
+      setStatus("已套用智慧畫面辨識推薦設定。");
+    }
+
+    async function startAnalysis() {
+      if (isRunning) {
+        return;
+      }
+
+      if (!selectedParentFolderHandle) {
+        alert("請先按「選擇儲存資料夾」。建議選擇 Windows 桌面。");
+        return;
+      }
+
+      const file = videoFile.files[0];
+
+      if (!file) {
+        alert("請先選擇影片。");
+        return;
+      }
+
+      if (!Number.isFinite(video.duration) || video.duration <= 0) {
+        alert("影片尚未載入完成，請稍後再試。");
+        return;
+      }
+
+      resetState();
+
+      isRunning = true;
+      stopRequested = false;
+      toggleButtons(true);
+
+      try {
+        const permissionGranted = await verifyPermission(selectedParentFolderHandle, true);
+
+        if (!permissionGranted) {
+          throw new Error("沒有本機資料夾寫入權限");
+        }
+
+        imageCaptureFolderHandle =
+          await selectedParentFolderHandle.getDirectoryHandle("Image Capture", { create: true });
+
+        setStatus("正在清除 Image Capture 舊資料……");
+        await clearImageCaptureFolder();
+
+        setStatus("舊資料已清除。\n開始執行智慧畫面辨識……");
+        await analyzeVideo();
+
+        if (analysisRecords.length > 0) {
+          await saveCsvLog();
+        }
+
+        if (stopRequested) {
+          setStatus(
+            "分析已停止。\n" +
+            "已儲存：" + savedCount + " 張截圖。\n" +
+            "儲存位置：Image Capture"
+          );
+        } else {
+          setProgress(100);
+          document.getElementById("currentTimeValue").textContent = formatTime(video.duration);
+
+          setStatus(
+            "✅ 智慧畫面辨識完成！\n" +
+            "穩定候選畫面：" + candidateCount + " 張\n" +
+            "排除相似畫面：" + skippedCount + " 張\n" +
+            "實際儲存題目：" + savedCount + " 張\n" +
+            "儲存位置：Image Capture"
+          );
+        }
+
+      } catch (error) {
+        setStatus("處理失敗：\n" + getErrorMessage(error));
+        alert("處理失敗：\n" + getErrorMessage(error));
+      } finally {
+        isRunning = false;
+        toggleButtons(false);
+      }
+    }
+
+    async function clearImageCaptureFolder() {
+      if (!imageCaptureFolderHandle) {
+        throw new Error("Image Capture 資料夾尚未建立");
+      }
+
+      const entriesToDelete = [];
+
+      for await (const entry of imageCaptureFolderHandle.entries()) {
+        entriesToDelete.push(entry[0]);
+      }
+
+      for (const entryName of entriesToDelete) {
+        await imageCaptureFolderHandle.removeEntry(entryName, { recursive: true });
+      }
+    }
+
+    async function analyzeVideo() {
+      const sampleInterval = getNumberValue("sampleInterval", 0.8);
+      const stableThreshold = getNumberValue("stableThreshold", 4.5);
+      const newSceneThreshold = getNumberValue("newSceneThreshold", 11);
+      const minGap = getNumberValue("minGap", 2.5);
+      const requiredStableCount = parseInt(document.getElementById("requiredStableCount").value, 10);
+      const jpegQuality = getNumberValue("jpegQuality", 0.90);
+      const maxWidth = parseInt(document.getElementById("maxWidth").value, 10);
+      const duration = video.duration;
+
+      for (let currentTime = 0; currentTime < duration; currentTime += sampleInterval) {
+        if (stopRequested) {
+          break;
+        }
+
+        await seekTo(currentTime);
+        await wait(100);
+
+        drawVideoToCanvases(maxWidth);
+
+        const currentSample = getComparisonSample();
+
+        const stableDifference =
+          previousSample === null
+            ? 999
+            : calculateDifference(previousSample, currentSample);
+
+        const isStable =
+          previousSample !== null &&
+          stableDifference <= stableThreshold;
+
+        if (isStable) {
+          consecutiveStableCount++;
+        } else {
+          consecutiveStableCount = 0;
+        }
+
+        let sceneDifference = 999;
+
+        if (consecutiveStableCount >= requiredStableCount) {
+          candidateCount++;
+          updateCounters();
+
+          sceneDifference =
+            lastSavedSample === null
+              ? 999
+              : calculateDifference(lastSavedSample, currentSample);
+
+          const enoughTimePassed = currentTime - lastSavedTime >= minGap;
+
+          const isNewQuestion =
+            lastSavedSample === null ||
+            sceneDifference >= newSceneThreshold;
+
+          if (enoughTimePassed && isNewQuestion) {
+            await saveCurrentQuestion(
+              currentTime,
+              stableDifference,
+              sceneDifference,
+              jpegQuality,
+              currentSample
+            );
+
+            consecutiveStableCount = 0;
+          } else {
+            skippedCount++;
+            updateCounters();
+          }
+        }
+
+        previousSample = new Uint8ClampedArray(currentSample);
+
+        const progress = Math.min(100, (currentTime / duration) * 100);
+        setProgress(progress);
+        document.getElementById("currentTimeValue").textContent = formatTime(currentTime);
+
+        setStatus(
+          "正在執行智慧畫面辨識……\n" +
+          "目前時間：" + formatTime(currentTime) + " / " + formatTime(duration) + "\n" +
+          "畫面穩定差異：" +
+          (stableDifference === 999 ? "尚無上一畫面" : stableDifference.toFixed(2)) + "\n" +
+          "與上一題差異：" +
+          (sceneDifference === 999 ? "第一張或尚未比較" : sceneDifference.toFixed(2)) + "\n" +
+          "連續穩定次數：" + consecutiveStableCount + " / " + requiredStableCount
+        );
+
+        await wait(15);
+      }
+    }
+
+    async function saveCurrentQuestion(
+      currentTime,
+      stableDifference,
+      sceneDifference,
+      jpegQuality,
+      currentSample
+    ) {
+      savedCount++;
+
+      const questionNumber = savedCount;
+      const fileName = "Q" + String(questionNumber).padStart(3, "0") + ".jpg";
+
+      setStatus(
+        "偵測到新題目，正在寫入本機……\n" +
+        "檔案名稱：" + fileName + "\n" +
+        "影片時間：" + formatTime(currentTime)
+      );
+
+      try {
+        const imageBlob = await canvasToBlob(fullCanvas, "image/jpeg", jpegQuality);
+        await writeBlobToFolder(imageCaptureFolderHandle, fileName, imageBlob);
+
+        lastSavedSample = new Uint8ClampedArray(currentSample);
+        lastSavedTime = currentTime;
+
+        const previewUrl = URL.createObjectURL(imageBlob);
+        previewObjectUrls.push(previewUrl);
+
+        const record = {
+          questionNumber: questionNumber,
+          fileName: fileName,
+          timeSeconds: Number(currentTime.toFixed(2)),
+          timeText: formatTime(currentTime),
+          sceneDifference: sceneDifference === 999 ? "第一張" : Number(sceneDifference.toFixed(2)),
+          stableDifference: stableDifference === 999 ? "" : Number(stableDifference.toFixed(2))
+        };
+
+        analysisRecords.push(record);
+        addPreviewCard(previewUrl, record);
+        updateCounters();
+
+      } catch (error) {
+        savedCount--;
+        updateCounters();
+        throw new Error(fileName + " 儲存失敗：" + getErrorMessage(error));
+      }
+    }
+
+    async function writeBlobToFolder(folderHandle, fileName, blob) {
+      const fileHandle = await folderHandle.getFileHandle(fileName, { create: true });
+      const writable = await fileHandle.createWritable();
+
+      try {
+        await writable.write(blob);
+        await writable.close();
+      } catch (error) {
+        try {
+          await writable.abort();
+        } catch (abortError) {
+          console.warn("中止檔案寫入失敗", abortError);
+        }
+        throw error;
+      }
+    }
+
+    async function saveCsvLog() {
+      const rows = [
+        ["題號", "檔案名稱", "影片秒數", "影片時間", "與上一題差異值", "穩定度差異值"]
+      ];
+
+      analysisRecords.forEach(function(record) {
+        rows.push([
+          record.questionNumber,
+          record.fileName,
+          record.timeSeconds,
+          record.timeText,
+          record.sceneDifference,
+          record.stableDifference
+        ]);
+      });
+
+      const csvText =
+        "\uFEFF" +
+        rows
+          .map(function(row) {
+            return row
+              .map(function(value) {
+                return '"' + String(value).replace(/"/g, '""') + '"';
+              })
+              .join(",");
+          })
+          .join("\r\n");
+
+      const csvBlob = new Blob([csvText], {
+        type: "text/csv;charset=utf-8"
+      });
+
+      await writeBlobToFolder(imageCaptureFolderHandle, "分析紀錄.csv", csvBlob);
+    }
+
+    function canvasToBlob(canvas, mimeType, quality) {
+      return new Promise(function(resolve, reject) {
+        canvas.toBlob(
+          function(blob) {
+            if (blob) {
+              resolve(blob);
+            } else {
+              reject(new Error("Canvas 圖片轉換失敗"));
+            }
+          },
+          mimeType,
+          quality
+        );
+      });
+    }
+
+    function drawVideoToCanvases(maxWidth) {
+      const sourceWidth = video.videoWidth;
+      const sourceHeight = video.videoHeight;
+
+      if (sourceWidth <= 0 || sourceHeight <= 0) {
+        throw new Error("無法取得影片解析度");
+      }
+
+      const scale = Math.min(1, maxWidth / sourceWidth);
+
+      fullCanvas.width = Math.round(sourceWidth * scale);
+      fullCanvas.height = Math.round(sourceHeight * scale);
+
+      fullContext.clearRect(0, 0, fullCanvas.width, fullCanvas.height);
+      fullContext.drawImage(video, 0, 0, fullCanvas.width, fullCanvas.height);
+
+      compareCanvas.width = 160;
+      compareCanvas.height = 90;
+
+      compareContext.clearRect(0, 0, compareCanvas.width, compareCanvas.height);
+      compareContext.drawImage(video, 0, 0, compareCanvas.width, compareCanvas.height);
+    }
+
+    function getComparisonSample() {
+      const imageData = compareContext.getImageData(0, 0, compareCanvas.width, compareCanvas.height);
+      const source = imageData.data;
+      const pixelCount = compareCanvas.width * compareCanvas.height;
+      const graySample = new Uint8ClampedArray(pixelCount);
+      let grayIndex = 0;
+
+      for (let sourceIndex = 0; sourceIndex < source.length; sourceIndex += 4) {
+        const red = source[sourceIndex];
+        const green = source[sourceIndex + 1];
+        const blue = source[sourceIndex + 2];
+
+        graySample[grayIndex] = Math.round(red * 0.299 + green * 0.587 + blue * 0.114);
+        grayIndex++;
+      }
+
+      return graySample;
+    }
+
+    function calculateDifference(sampleA, sampleB) {
+      if (!sampleA || !sampleB || sampleA.length !== sampleB.length) {
+        return 999;
+      }
+
+      let differenceTotal = 0;
+
+      for (let index = 0; index < sampleA.length; index++) {
+        differenceTotal += Math.abs(sampleA[index] - sampleB[index]);
+      }
+
+      return differenceTotal / sampleA.length;
+    }
+
+    function seekTo(time) {
+      return new Promise(function(resolve, reject) {
+        const safeTime = Math.min(Math.max(0, time), Math.max(0, video.duration - 0.05));
+
+        if (Math.abs(video.currentTime - safeTime) < 0.01) {
+          resolve();
+          return;
+        }
+
+        const timeout = setTimeout(function() {
+          cleanup();
+          reject(new Error("影片跳轉逾時：" + formatTime(safeTime)));
+        }, 10000);
+
+        function cleanup() {
+          clearTimeout(timeout);
+          video.removeEventListener("seeked", handleSeeked);
+          video.removeEventListener("error", handleError);
+        }
+
+        function handleSeeked() {
+          cleanup();
+          resolve();
+        }
+
+        function handleError() {
+          cleanup();
+          reject(new Error("影片讀取或跳轉失敗"));
+        }
+
+        video.addEventListener("seeked", handleSeeked, { once: true });
+        video.addEventListener("error", handleError, { once: true });
+        video.currentTime = safeTime;
+      });
+    }
+
+    function addPreviewCard(previewUrl, record) {
+      document.getElementById("emptyPreview").classList.add("hidden");
+
+      const card = document.createElement("div");
+      card.className = "preview-card";
+
+      const image = document.createElement("img");
+      image.src = previewUrl;
+      image.alt = record.fileName;
+
+      const content = document.createElement("div");
+      content.className = "preview-content";
+
+      const title = document.createElement("div");
+      title.className = "preview-title";
+      title.textContent = record.fileName;
+
+      const metadata = document.createElement("div");
+      metadata.className = "preview-meta";
+      metadata.innerHTML =
+        "影片時間：" + escapeHtml(record.timeText) + "<br>" +
+        "與上一題差異：" + escapeHtml(String(record.sceneDifference)) + "<br>" +
+        "穩定度差異：" + escapeHtml(String(record.stableDifference)) + "<br>" +
+        "儲存位置：Image Capture";
+
+      content.appendChild(title);
+      content.appendChild(metadata);
+      card.appendChild(image);
+      card.appendChild(content);
+
+      document.getElementById("previewGrid").appendChild(card);
+    }
+
+    function requestStop() {
+      if (!isRunning) {
+        return;
+      }
+
+      stopRequested = true;
+      document.getElementById("stopButton").disabled = true;
+
+      setStatus(
+        "已收到停止要求。\n" +
+        "系統會在目前步驟完成後停止。"
+      );
+    }
+
+    function resetState() {
+      savedCount = 0;
+      candidateCount = 0;
+      skippedCount = 0;
+      previousSample = null;
+      lastSavedSample = null;
+      lastSavedTime = -999999;
+      consecutiveStableCount = 0;
+      analysisRecords.length = 0;
+
+      previewObjectUrls.forEach(function(url) {
+        URL.revokeObjectURL(url);
+      });
+      previewObjectUrls.length = 0;
+
+      document.getElementById("previewGrid").innerHTML = "";
+      document.getElementById("emptyPreview").classList.remove("hidden");
+      document.getElementById("currentTimeValue").textContent = "0:00";
+
+      setProgress(0);
+      updateCounters();
+    }
+
+    function toggleButtons(running) {
+      document.getElementById("startButton").disabled = running;
+      document.getElementById("stopButton").disabled = !running;
+      videoFile.disabled = running;
+    }
+
+    function updateCounters() {
+      document.getElementById("candidateValue").textContent = candidateCount;
+      document.getElementById("savedValue").textContent = savedCount;
+      document.getElementById("skippedValue").textContent = skippedCount;
+    }
+
+    function setStatus(message) {
+      document.getElementById("statusBox").textContent = message;
+    }
+
+    function setProgress(value) {
+      const safeValue = Math.max(0, Math.min(100, value));
+      document.getElementById("progressBar").style.width = safeValue + "%";
+    }
+
+    function getNumberValue(id, fallback) {
+      const value = Number(document.getElementById(id).value);
+      return Number.isFinite(value) ? value : fallback;
+    }
+
+    function formatTime(seconds) {
+      if (!Number.isFinite(seconds)) {
+        return "0:00";
+      }
+
+      const totalSeconds = Math.max(0, Math.floor(seconds));
+      const hours = Math.floor(totalSeconds / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const remainingSeconds = totalSeconds % 60;
+
+      if (hours > 0) {
+        return (
+          hours + ":" +
+          String(minutes).padStart(2, "0") + ":" +
+          String(remainingSeconds).padStart(2, "0")
+        );
+      }
+
+      return minutes + ":" + String(remainingSeconds).padStart(2, "0");
+    }
+
+    function wait(milliseconds) {
+      return new Promise(function(resolve) {
+        setTimeout(resolve, milliseconds);
+      });
+    }
+
+    function getErrorMessage(error) {
+      if (!error) {
+        return "未知錯誤";
+      }
+
+      if (error.name === "AbortError") {
+        return "使用者取消選擇資料夾";
+      }
+
+      if (error.name === "NotAllowedError") {
+        return "瀏覽器未允許資料夾存取。請重新選擇資料夾並按允許。";
+      }
+
+      if (typeof error === "string") {
+        return error;
+      }
+
+      return error.message || String(error);
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+  </script>
+</body>
+</html>
